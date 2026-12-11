@@ -94,6 +94,25 @@ function hasOriginMain() {
 const EXPECTED_MAILTO = "mailto:bryan@ctrlshift.engineering";
 const EXPECTED_CNAME = "ctrlshift.engineering";
 const SITE_ORIGIN = `https://${EXPECTED_CNAME}`;
+const SITE_ALLOWLIST = new Set([
+  "index.html",
+  "privacy.html",
+  "styles",
+  "assets",
+  "CNAME",
+  "robots.txt",
+]);
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function readPngDimensions(buf) {
+  if (!buf || buf.length < 24) return null;
+  if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) return null;
+  if (buf.subarray(12, 16).toString("ascii") !== "IHDR") return null;
+  return {
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+  };
+}
 
 function parseConfigExcludes(yamlText) {
   const lines = yamlText.split(/\r?\n/);
@@ -229,12 +248,20 @@ async function inspectPage(browser, baseUrl, route, opts) {
     });
 
     const dom = await page.evaluate(() => {
-      const imgs = [...document.querySelectorAll("img")].map((img) => ({
-        src: img.currentSrc || img.getAttribute("src") || "",
-        alt: img.getAttribute("alt"),
-        complete: img.complete,
-        naturalWidth: img.naturalWidth,
-      }));
+      const imgs = [...document.querySelectorAll("img")].map((img) => {
+        const link = img.closest("a");
+        const linkAriaLabel = link ? (link.getAttribute("aria-label") || "").trim() : "";
+        const linkText = link ? (link.textContent || "").trim() : "";
+        return {
+          src: img.currentSrc || img.getAttribute("src") || "",
+          alt: img.getAttribute("alt"),
+          inLink: link !== null,
+          linkAriaLabel,
+          linkText,
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+        };
+      });
       const anchors = [...document.querySelectorAll("a[href]")].map((a) => ({
         href: a.getAttribute("href") || "",
         text: (a.textContent || "").trim(),
@@ -256,6 +283,12 @@ async function inspectPage(browser, baseUrl, route, opts) {
             attr: el.getAttribute("property") || "",
             content: el.getAttribute("content") || "",
           })),
+        ogImageWidths: [...document.querySelectorAll('meta[property="og:image:width"]')].map(
+          (el) => el.getAttribute("content") || ""
+        ),
+        ogImageHeights: [...document.querySelectorAll('meta[property="og:image:height"]')].map(
+          (el) => el.getAttribute("content") || ""
+        ),
         twitterImages: [...document.querySelectorAll('meta[name^="twitter:image"]')]
           .filter((el) => {
             const name = el.getAttribute("name") || "";
@@ -336,15 +369,26 @@ async function run() {
     const nojekyllAbsent = !fs.existsSync(path.join(ROOT, ".nojekyll"));
     const configText = fs.existsSync(configPath) ? fs.readFileSync(configPath, "utf8") : "";
     const configExcludes = parseConfigExcludes(configText);
-    const configOk = nojekyllAbsent && configExcludes.includes("brand") && configExcludes.includes("scripts");
+    const excludeSet = new Set(configExcludes.map((entry) => entry.replace(/^\.\//, "").replace(/\/+$/, "")));
+    const trackedTopLevel = new Set(
+      execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" })
+        .split("\0")
+        .filter(Boolean)
+        .map((rel) => rel.split("/")[0])
+    );
+    const requiredExcludes = [...trackedTopLevel]
+      .filter((entry) => !SITE_ALLOWLIST.has(entry) && !entry.startsWith(".") && !entry.startsWith("_"))
+      .sort();
+    const missingExcludes = requiredExcludes.filter((entry) => !excludeSet.has(entry));
+    const configOk = nojekyllAbsent && missingExcludes.length === 0;
     record(
-      "_config.yml excludes brand & scripts",
+      "_config.yml excludes all non-site paths",
       configOk,
       !nojekyllAbsent
         ? ".nojekyll still present"
         : configOk
-          ? `excludes: ${configExcludes.join(", ")}`
-          : `missing brand/scripts in exclude (got: ${configExcludes.join(", ") || "none"})`
+          ? `covers all ${requiredExcludes.length} non-site paths (${requiredExcludes.join(", ")})`
+          : `missing from exclude: ${missingExcludes.join(", ")}`
     );
 
     // 3. Launch Playwright Chromium (never Chrome.app / channel: "chrome")
@@ -480,10 +524,20 @@ async function run() {
       );
 
       const missingAlt = data.dom.imgs.filter((i) => i.alt === null);
+      const unnamedLinkedImgs = data.dom.imgs.filter(
+        (i) => i.inLink && (i.alt || "").trim() === "" && i.linkAriaLabel === "" && i.linkText === ""
+      );
       record(
-        `${route}: every img has alt`,
-        missingAlt.length === 0,
-        missingAlt.length ? `${missingAlt.length} missing` : `${data.dom.imgs.length} images with alt attribute`
+        `${route}: img alt & linked-img accessible name`,
+        missingAlt.length === 0 && unnamedLinkedImgs.length === 0,
+        missingAlt.length || unnamedLinkedImgs.length
+          ? [
+              missingAlt.length ? `${missingAlt.length} missing alt` : "",
+              unnamedLinkedImgs.length ? `${unnamedLinkedImgs.length} linked img without alt or link aria-label` : "",
+            ]
+              .filter(Boolean)
+              .join("; ")
+          : `${data.dom.imgs.length} images valid`
       );
 
       const mailtoLinks = data.dom.anchors.filter((a) => a.href.startsWith("mailto:"));
@@ -526,7 +580,7 @@ async function run() {
 
       // Head metadata & asset checks (canonical, og:url, icons, og:image, twitter:image)
       const expectedRouteUrl = `${SITE_ORIGIN}${route}`;
-      const { icons, ogImages, twitterImages, canonicals, ogUrls } = data.dom.head;
+      const { icons, ogImages, ogImageWidths, ogImageHeights, twitterImages, canonicals, ogUrls } = data.dom.head;
       const canonicalOk = canonicals.length === 1 && canonicals[0] === expectedRouteUrl;
       const ogUrlOk = ogUrls.length === 1 && ogUrls[0] === expectedRouteUrl;
       record(
@@ -549,6 +603,41 @@ async function run() {
           ? [...new Set(socialImages.map((i) => i.content))].join(", ")
           : `og=${JSON.stringify(ogImages)} twitter=${JSON.stringify(twitterImages)}`
       );
+
+      let ogDimsOk = false;
+      let ogDimsDetail = "";
+      if (
+        ogImages.length === 0 ||
+        ogImageWidths.length !== 1 ||
+        ogImageHeights.length !== 1 ||
+        !/^\d+$/.test(ogImageWidths[0]) ||
+        !/^\d+$/.test(ogImageHeights[0])
+      ) {
+        ogDimsDetail = `width=${JSON.stringify(ogImageWidths)} height=${JSON.stringify(ogImageHeights)}`;
+      } else {
+        const declaredW = Number(ogImageWidths[0]);
+        const declaredH = Number(ogImageHeights[0]);
+        const localOgUrl = mapToLocalUrl(ogImages[0].content, baseUrl);
+        if (!localOgUrl) {
+          ogDimsDetail = `unmapped og:image ${ogImages[0].content}`;
+        } else {
+          const ogRes = await fetch(localOgUrl);
+          if (ogRes.status !== 200) {
+            ogDimsDetail = `HTTP ${ogRes.status} for ${ogImages[0].content}`;
+          } else {
+            const dims = readPngDimensions(Buffer.from(await ogRes.arrayBuffer()));
+            if (!dims) {
+              ogDimsDetail = `${ogImages[0].content} is not a valid PNG with IHDR`;
+            } else if (dims.width !== declaredW || dims.height !== declaredH) {
+              ogDimsDetail = `declared ${declaredW}x${declaredH}, PNG IHDR is ${dims.width}x${dims.height}`;
+            } else {
+              ogDimsOk = true;
+              ogDimsDetail = `${dims.width}x${dims.height} (PNG IHDR matches meta)`;
+            }
+          }
+        }
+      }
+      record(`${route}: og:image dimensions match PNG`, ogDimsOk, ogDimsDetail);
 
       const headTargets = [
         ...icons.map((i) => ({ label: `link[rel=${i.rel}]`, url: i.href })),
@@ -577,13 +666,20 @@ async function run() {
       );
     }
 
-    // Scan tracked text files outside brand/ for street addresses or 5-digit ZIPs
-    const trackedFiles = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" })
-      .split("\0")
-      .filter(Boolean);
+    // Scan tracked and untracked text files outside brand/ for street addresses or 5-digit ZIPs
+    const repoFiles = [
+      ...new Set(
+        execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+          cwd: ROOT,
+          encoding: "utf8",
+        })
+          .split("\0")
+          .filter(Boolean)
+      ),
+    ];
     let scannedCount = 0;
     const fileHits = [];
-    for (const rel of trackedFiles) {
+    for (const rel of repoFiles) {
       if (rel.startsWith("brand/") || rel === "package-lock.json") continue;
       const ext = path.extname(rel).toLowerCase();
       if (BINARY_EXTS.has(ext)) continue;
@@ -602,7 +698,7 @@ async function run() {
       }
     }
     record(
-      "tracked files (outside brand/): no street address or ZIP",
+      "tracked & untracked files (outside brand/): no street address or ZIP",
       fileHits.length === 0,
       fileHits.length ? fileHits.join("; ") : `${scannedCount} files clean`
     );

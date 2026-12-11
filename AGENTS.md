@@ -10,6 +10,7 @@ The one-page studio site for Ctrl Shift Engineering, served at https://ctrlshift
 - Site files sit at the repo root: `index.html`, `privacy.html`, `styles/`, `assets/`, `CNAME`, `robots.txt`.
 - `brand/` is the untouched `cse-brand` source kit. Copy what the site needs into `assets/` and `styles/`; never edit `brand/` to fit the site. `brand/BRAND.md` is the design rulebook.
 - `scripts/check.mjs` is the verification gate.
+- GitHub Pages builds with Jekyll; `_config.yml` `exclude` must list every top-level path that is not the site.
 
 ## Remotes and deploy
 
@@ -28,6 +29,6 @@ The one-page studio site for Ctrl Shift Engineering, served at https://ctrlshift
 
 ## Gate
 
-`npm run gate` (light and full gate are the same; it takes seconds). It serves the repo root on localhost and drives Playwright's Chromium (Chrome for Testing, never Google Chrome.app) over `/` and `/privacy.html`: no failed requests, no console or page errors, no `noindex`, no third-party requests, no street address, working internal and `mailto:` links, one `<h1>` and the landmarks. It writes desktop (1440×900) and mobile (390×844) screenshots in light and dark, plus `privacy.html`, to `.verify/` (gitignored).
+`npm run gate` (light and full gate are the same; it takes seconds). It serves the repo root on localhost and drives Playwright's Chromium (Chrome for Testing, never Google Chrome.app) over `/` and `/privacy.html`: `CNAME`, `robots.txt`, `_config.yml` `exclude` (covering every non-site top-level tracked path, with no `.nojekyll`), zero `<script>` tags, no failed requests, no console or page errors, no `noindex`, no Liquid markers (`{{`, `{%`), no third-party requests, head assets (icons, `canonical`, `og:url`, absolute `og:image`/`twitter:image` URLs, and `og:image:width`/`height` matching the PNG IHDR), Open Cherry font loading, light/dark SVG switching, no 390px overflow, working internal and `mailto:` links, one `<h1>` and the landmarks, image `alt` and linked-image accessible names, plus an address scan (with matcher self-test) across rendered pages, tracked and untracked files outside `brand/`, and unpushed commit messages. It runs seven viewport/theme passes and writes six screenshots to `.verify/` (gitignored): desktop (1440×900) and mobile (390×844) in light and dark for `/`, plus desktop light and dark for `privacy.html` (mobile light `privacy.html` is checked without saving a screenshot).
 
 Run `npm install` once first. The browser quits when the gate ends, also when it fails.
