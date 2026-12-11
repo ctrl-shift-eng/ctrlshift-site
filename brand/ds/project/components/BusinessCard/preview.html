@@ -1,0 +1,32 @@
+<!-- @dsCard group="Applications" height=260 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>BusinessCard</title>
+<style>
+html,body{margin:0}
+body{background:var(--surface);color:var(--ink);font-family:var(--font-sans);}
+.cards{display:flex;gap:24px;padding:24px;flex-wrap:wrap}
+.card{width:350px;aspect-ratio:3.5/2;border-radius:12px;position:relative;overflow:hidden;box-sizing:border-box}
+.front{background:var(--ivory);color:var(--charcoal);padding:22px 24px;box-shadow:inset 0 0 0 1px #D9D5CA}
+.front .who{position:absolute;left:24px;top:78px}.nm{font-family:var(--font-display);font-size:22px;letter-spacing:.02em}
+.role{color:#5E5B54;margin-top:4px}
+.contact{position:absolute;left:24px;bottom:20px;font-size:11px;line-height:16px}
+.strip{position:absolute;right:0;top:0;bottom:0;width:12px;display:flex;flex-direction:column}.strip i{flex:1}
+.back{background:var(--charcoal)}
+.quad{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:6px}.quad div{border-radius:8px}
+.back .tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ivory);color:var(--charcoal);font-family:var(--font-display);font-size:16px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="cards">
+  <div class="card front">
+    <img src="/_blob/fee22bfca253673fd93842331d46f2f8" alt="Ctrl Shift Engineering" style="height:22px">
+    <div class="who"><div class="nm">First Lastname</div><div class="label role">Principal Engineer</div></div>
+    <div class="contact code">name@ctrlshift.example<br>+1 000 000 0000</div>
+    <div class="strip" aria-hidden="true"><i style="background:var(--cobalt)"></i><i style="background:var(--charcoal)"></i><i style="background:var(--red-orange)"></i><i style="background:var(--mustard)"></i></div>
+  </div>
+  <div class="card back"><div class="quad"><div style="background:var(--cobalt)"></div><div style="background:var(--charcoal)"></div><div style="background:var(--red-orange)"></div><div style="background:var(--mustard)"></div></div><div class="tag">Build Curious Things.</div></div>
+</div>
+</body>
+</html>

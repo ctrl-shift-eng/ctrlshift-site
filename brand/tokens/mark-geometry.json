@@ -1,0 +1,44 @@
+{
+  "module": 12,
+  "cell": 96,
+  "gap": 12,
+  "mark": 204,
+  "corner_radius": 20,
+  "cutout": 12,
+  "terminal_radius": 6.0,
+  "spine": 36,
+  "upper_band": [
+    24,
+    36
+  ],
+  "lower_band": [
+    60,
+    72
+  ],
+  "c_band": [
+    42.0,
+    54.0
+  ],
+  "chevron": [
+    [
+      24,
+      30
+    ],
+    [
+      42,
+      48
+    ],
+    [
+      24,
+      66
+    ]
+  ],
+  "underscore": [
+    54,
+    72,
+    66
+  ],
+  "wordmark_cap": 48,
+  "wordmark_tracking": 40,
+  "clearance": 36
+}

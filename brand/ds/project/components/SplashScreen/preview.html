@@ -1,0 +1,31 @@
+<!-- @dsCard group="Applications" height=560 width=900 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>SplashScreen</title>
+<style>
+html,body{margin:0}
+body{background:var(--surface);color:var(--ink);font-family:var(--font-sans);}
+.splash{background:var(--charcoal);color:var(--ivory);aspect-ratio:16/10;border-radius:var(--radius-lg);margin:24px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.sp-top{display:flex;justify-content:space-between;padding:24px 32px;color:#A8A49A}
+.sp-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.sp-name{font-family:var(--font-display);font-size:56px;line-height:1;letter-spacing:.02em}
+.sp-sub{color:#A8A49A}
+.sp-bar{display:flex;gap:6px;margin:0 32px;height:8px}
+.sp-bar span{flex:1;border-radius:4px}.sp-bar span:nth-child(4){opacity:.25}
+.sp-status{padding:16px 32px 28px;color:#A8A49A}
+</style>
+</head>
+<body>
+
+<div class="splash">
+  <div class="sp-top label">CSE-WB-01 <span>v2.4.0</span></div>
+  <div class="sp-center">
+    <svg class="cse-mark" viewBox="0 0 204 204" width="112" height="112" role="img" aria-label="Ctrl Shift Engineering"><path fill="var(--cobalt)" fill-rule="evenodd" d="M20 0 L76 0 A20 20 0 0 1 96 20 L96 36 A6 6 0 0 1 90 42 L42 42 A6 6 0 0 0 42 54 L90 54 A6 6 0 0 1 96 60 L96 76 A20 20 0 0 1 76 96 L20 96 A20 20 0 0 1 0 76 L0 20 A20 20 0 0 1 20 0 Z"/><path fill="var(--ivory)" fill-rule="evenodd" d="M128 0 L184 0 A20 20 0 0 1 204 20 L204 76 A20 20 0 0 1 184 96 L128 96 A20 20 0 0 1 108 76 L108 20 A20 20 0 0 1 128 0 Z M136.243 25.757 L154.243 43.757 A6 6 0 0 1 154.243 52.243 L136.243 70.243 A6 6 0 0 1 127.757 61.757 L141.515 48 L127.757 34.243 A6 6 0 0 1 136.243 25.757 Z M162 60 L180 60 A6 6 0 0 1 186 66 L186 66 A6 6 0 0 1 180 72 L162 72 A6 6 0 0 1 156 66 L156 66 A6 6 0 0 1 162 60 Z"/><path fill="var(--red-orange)" fill-rule="evenodd" d="M20 108 L76 108 A20 20 0 0 1 96 128 L96 126 A6 6 0 0 1 90 132 L42 132 A6 6 0 0 0 42 144 L90 144 A6 6 0 0 1 96 150 L96 184 A20 20 0 0 1 76 204 L20 204 A20 20 0 0 1 0 184 L0 186 A6 6 0 0 1 6 180 L54 180 A6 6 0 0 0 54 168 L6 168 A6 6 0 0 1 0 162 L0 128 A20 20 0 0 1 20 108 Z"/><path fill="var(--mustard)" fill-rule="evenodd" d="M128 108 L184 108 A20 20 0 0 1 204 128 L204 126 A6 6 0 0 1 198 132 L150 132 A6 6 0 0 0 150 144 L198 144 A6 6 0 0 1 204 150 L204 162 A6 6 0 0 1 198 168 L150 168 A6 6 0 0 0 150 180 L198 180 A6 6 0 0 1 204 186 L204 184 A20 20 0 0 1 184 204 L128 204 A20 20 0 0 1 108 184 L108 128 A20 20 0 0 1 128 108 Z"/></svg>
+    <div class="sp-name">Workbench</div>
+    <div class="sp-sub caption">A Ctrl Shift Engineering product</div>
+  </div>
+  <div class="sp-bar"><span style="background:var(--cobalt)"></span><span style="background:var(--ivory)"></span><span style="background:var(--red-orange)"></span><span style="background:var(--mustard)"></span></div>
+  <div class="sp-status code">&gt; loading toolchain… 62%</div>
+</div>
+</body>
+</html>

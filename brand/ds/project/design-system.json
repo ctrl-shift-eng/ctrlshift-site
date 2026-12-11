@@ -1,0 +1,245 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "App icons": {
+      "files": {
+        "cse-appicon-dark.svg": {
+          "blob": "96e10aa8759f6e63231ab3a8110b8afa",
+          "name": "cse-appicon-dark.svg",
+          "size": 1675,
+          "type": "image/svg+xml"
+        },
+        "cse-appicon-light.svg": {
+          "blob": "886e8b32b3237b4efb8170cb35ce0026",
+          "name": "cse-appicon-light.svg",
+          "size": 1675,
+          "type": "image/svg+xml"
+        },
+        "cse-micro-dark.svg": {
+          "blob": "2ccd49d99cf5dd7f86b5d47984133f9b",
+          "name": "cse-micro-dark.svg",
+          "size": 738,
+          "type": "image/svg+xml"
+        },
+        "cse-micro-light.svg": {
+          "blob": "4f8f2dbc3c0a62731102181ca7749a8f",
+          "name": "cse-micro-light.svg",
+          "size": 738,
+          "type": "image/svg+xml"
+        },
+        "favicon.svg": {
+          "blob": "bdeb7e9183f74510bdbb46774e1f7139",
+          "name": "favicon.svg",
+          "size": 738,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "App icons",
+      "order": [
+        "cse-appicon-light.svg",
+        "cse-appicon-dark.svg",
+        "cse-micro-light.svg",
+        "cse-micro-dark.svg",
+        "favicon.svg"
+      ],
+      "tile": "m"
+    },
+    "Construction": {
+      "files": {
+        "cse-construction.svg": {
+          "blob": "59d9d1c5a02917dde263838ee2f117cd",
+          "name": "cse-construction.svg",
+          "size": 6422,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Construction",
+      "order": [
+        "cse-construction.svg"
+      ],
+      "tile": "l"
+    },
+    "Logos": {
+      "files": {
+        "cse-lockup-compact-dark.svg": {
+          "blob": "4fd13615c7cabac62be571e3b5f8427d",
+          "name": "cse-lockup-compact-dark.svg",
+          "size": 26260,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-compact-light.svg": {
+          "blob": "fee22bfca253673fd93842331d46f2f8",
+          "name": "cse-lockup-compact-light.svg",
+          "size": 26260,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-compact-mono-charcoal.svg": {
+          "blob": "c34af3e4760e1f28a735f2d8879e5d34",
+          "name": "cse-lockup-compact-mono-charcoal.svg",
+          "size": 26260,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-compact-mono-ivory.svg": {
+          "blob": "55c4531b1989dad39ea47044d44441d9",
+          "name": "cse-lockup-compact-mono-ivory.svg",
+          "size": 26260,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-horizontal-dark.svg": {
+          "blob": "735f5d0120cc8e0c8f4b114db0964736",
+          "name": "cse-lockup-horizontal-dark.svg",
+          "size": 26480,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-horizontal-light.svg": {
+          "blob": "af30e4339b32017e1a869932b31545ec",
+          "name": "cse-lockup-horizontal-light.svg",
+          "size": 26480,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-horizontal-mono-charcoal.svg": {
+          "blob": "70828d8ae727e687164393f414dc45a7",
+          "name": "cse-lockup-horizontal-mono-charcoal.svg",
+          "size": 26480,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-horizontal-mono-ivory.svg": {
+          "blob": "b23192d312950df7c76735ea6b6e35be",
+          "name": "cse-lockup-horizontal-mono-ivory.svg",
+          "size": 26480,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-stacked-dark.svg": {
+          "blob": "cff7f750285c99dd781b76e0b47eae5a",
+          "name": "cse-lockup-stacked-dark.svg",
+          "size": 28932,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-stacked-light.svg": {
+          "blob": "c85bcc9ca23ba628c869ed65bb209e5f",
+          "name": "cse-lockup-stacked-light.svg",
+          "size": 28932,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-stacked-mono-charcoal.svg": {
+          "blob": "33d1f80a91b26794caa44bb6a3af9394",
+          "name": "cse-lockup-stacked-mono-charcoal.svg",
+          "size": 28932,
+          "type": "image/svg+xml"
+        },
+        "cse-lockup-stacked-mono-ivory.svg": {
+          "blob": "c79ea8110b6cd92ddf1e4c6771388992",
+          "name": "cse-lockup-stacked-mono-ivory.svg",
+          "size": 28932,
+          "type": "image/svg+xml"
+        },
+        "cse-mark-dark.svg": {
+          "blob": "6f44b947ada6183446c6e56b7f7ec4c5",
+          "name": "cse-mark-dark.svg",
+          "size": 1567,
+          "type": "image/svg+xml"
+        },
+        "cse-mark-light.svg": {
+          "blob": "f041b39d27c27048129eea928e8b66bf",
+          "name": "cse-mark-light.svg",
+          "size": 1567,
+          "type": "image/svg+xml"
+        },
+        "cse-mark-mono-charcoal.svg": {
+          "blob": "4fdcbde519c7fffe113506fa452d0cb8",
+          "name": "cse-mark-mono-charcoal.svg",
+          "size": 1567,
+          "type": "image/svg+xml"
+        },
+        "cse-mark-mono-ivory.svg": {
+          "blob": "a59565162eee9302dc1a6cccd61ba4ed",
+          "name": "cse-mark-mono-ivory.svg",
+          "size": 1567,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Logos",
+      "order": [
+        "cse-mark-light.svg",
+        "cse-mark-dark.svg",
+        "cse-mark-mono-charcoal.svg",
+        "cse-mark-mono-ivory.svg",
+        "cse-lockup-horizontal-light.svg",
+        "cse-lockup-horizontal-dark.svg",
+        "cse-lockup-horizontal-mono-charcoal.svg",
+        "cse-lockup-horizontal-mono-ivory.svg",
+        "cse-lockup-stacked-light.svg",
+        "cse-lockup-stacked-dark.svg",
+        "cse-lockup-stacked-mono-charcoal.svg",
+        "cse-lockup-stacked-mono-ivory.svg",
+        "cse-lockup-compact-light.svg",
+        "cse-lockup-compact-dark.svg",
+        "cse-lockup-compact-mono-charcoal.svg",
+        "cse-lockup-compact-mono-ivory.svg"
+      ],
+      "tile": "l"
+    },
+    "Paper": {
+      "name": "Paper",
+      "tile": "m",
+      "order": [
+        "cse-grid-pad-letter.pdf",
+        "cse-grid-pad-a4.pdf",
+        "cse-grid-pad-letter.svg",
+        "cse-grid-pad-a4.svg"
+      ],
+      "files": {
+        "cse-grid-pad-letter.pdf": {
+          "name": "cse-grid-pad-letter.pdf",
+          "blob": "946e823d7d8c8107770c561ceb0e1ece",
+          "size": 19258,
+          "type": "application/pdf"
+        },
+        "cse-grid-pad-a4.pdf": {
+          "name": "cse-grid-pad-a4.pdf",
+          "blob": "e7f1867b6ff2f0b8c70c078f1683bc96",
+          "size": 19106,
+          "type": "application/pdf"
+        },
+        "cse-grid-pad-letter.svg": {
+          "name": "cse-grid-pad-letter.svg",
+          "blob": "9e5e71a162d94fa50d7fd12201151203",
+          "size": 34575,
+          "type": "image/svg+xml"
+        },
+        "cse-grid-pad-a4.svg": {
+          "name": "cse-grid-pad-a4.svg",
+          "blob": "aa9adefb0237590cc0b538a63dd5d45f",
+          "size": 34482,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-10-13T02:53:11Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Logos",
+    "App icons",
+    "Construction",
+    "Paper"
+  ],
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-10-13T03:08:02Z",
+    "via": "Claude chat",
+    "note": "Grid paper: Excalifont hand styles, pen/marker/grid tokens, GridPaper card, printable pads"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "CSE",
+  "sections": {},
+  "title": "Ctrl Shift Engineering"
+}

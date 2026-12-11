@@ -1,0 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap");
+
+/* Ctrl Shift Engineering — component styles. Values come from tokens.css. */
+
+/* Button */
+.cse-btn { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 600; height: 40px; padding: 0 var(--space-6); border-radius: var(--radius-md); border: var(--border-control) solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
+.cse-btn:hover { background: var(--surface-2); }
+.cse-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cse-btn-primary:hover { background: var(--accent); filter: brightness(.92); }
+.cse-btn-signal { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+.cse-btn-signal:hover { background: var(--signal); filter: brightness(.94); }
+.cse-btn:focus-visible, .cse-btn.is-focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cse-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Tag */
+.cse-tag { display: inline-flex; align-items: center; font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); }
+.cse-tag-accent { background: var(--accent); color: var(--on-accent); }
+.cse-tag-highlight { background: var(--highlight); color: var(--on-highlight); }
+.cse-tag-signal { background: var(--signal); color: var(--on-signal); }
+.cse-tag-outline { background: transparent; box-shadow: inset 0 0 0 var(--border-control) var(--line-strong); }
+
+/* DataPlate */
+.cse-plate { border: var(--border-plate) solid var(--ink); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+.cse-plate-head { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); }
+.cse-plate-title { font-family: var(--font-display); font-size: 24px; line-height: 28px; letter-spacing: .02em; }
+.cse-plate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0; background: var(--ink); border-top: var(--border-plate) solid var(--ink); }
+.cse-plate-grid div { background: var(--surface-2); padding: var(--space-2) var(--space-4); }
+.cse-plate-grid dt { font-family: var(--font-mono); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.cse-plate-grid dd { margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 20px; }
+.cse-hazard { height: 12px; background: repeating-linear-gradient(-45deg, var(--highlight) 0 12px, var(--ink) 12px 24px); }
+.cse-plate-foot { padding: var(--space-2) var(--space-4); color: var(--ink-muted); }
+
+/* Grid paper — 12px squares, major line every 4 squares (48px) */
+.cse-grid-paper {
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(var(--grid-line-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
+  background-position: -1px -1px;
+  color: var(--pen-blue);
+  font-family: var(--font-hand);
+}
+.cse-pen-blue { color: var(--pen-blue); }
+.cse-pen-red { color: var(--pen-red); }
+.cse-pen-ink { color: var(--ink); }
+/* highlighter: a slightly tilted swipe over the lower 70% of the line */
+.cse-marker { background: linear-gradient(to bottom, transparent 30%, var(--marker) 30%, var(--marker) 92%, transparent 92%); padding: 0 .15em; margin: 0 -.15em; border-radius: .2em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
