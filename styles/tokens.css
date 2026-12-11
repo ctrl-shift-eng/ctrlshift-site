@@ -1,0 +1,84 @@
+/* Ctrl Shift Engineering — brand tokens (from brand/tokens/tokens.css) */
+@font-face {
+  font-family: "Open Cherry";
+  src: url("../assets/fonts/OpenCherry-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --cobalt: #2563EB;
+  --charcoal: #1F1F1F;
+  --red-orange: #FF3F00;
+  --mustard: #F4C430;
+  --ivory: #FAF9F6;
+
+  --surface: var(--ivory);
+  --surface-2: #EFECE4;
+  --line: #D9D5CA;
+  --line-strong: #8C877C;
+  --ink: var(--charcoal);
+  --ink-muted: #5E5B54;
+
+  --accent: var(--cobalt);
+  --on-accent: var(--ivory);
+  --accent-ink: var(--cobalt);
+  --signal: var(--red-orange);
+  --on-signal: var(--charcoal);
+  --signal-ink: #D23400;
+  --highlight: var(--mustard);
+  --on-highlight: var(--charcoal);
+  --mark-prompt: var(--charcoal);
+  --focus: var(--cobalt);
+
+  --font-display: "Open Cherry", "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-9: 36px;
+  --space-12: 48px;
+  --space-18: 72px;
+  --space-24: 96px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+  --radius-cell: 20.8%;
+  --radius-pill: 999px;
+
+  --border-hair: 1px;
+  --border-control: 1.5px;
+  --border-plate: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: var(--charcoal);
+    --surface-2: #2A2A28;
+    --line: #3A3936;
+    --line-strong: #77736A;
+    --ink: var(--ivory);
+    --ink-muted: #A8A49A;
+    --accent-ink: #7FA6F5;
+    --signal-ink: #FF6A33;
+    --mark-prompt: var(--ivory);
+    --focus: #7FA6F5;
+  }
+}
+
+.display-l { font-family: var(--font-display); font-size: 64px; line-height: 60px; font-weight: 400; letter-spacing: 0.01em; }
+.heading-1 { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: 0.02em; }
+.heading-2 { font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 400; letter-spacing: 0.02em; }
+.heading-3 { font-family: var(--font-display); font-size: 20px; line-height: 24px; font-weight: 400; letter-spacing: 0.03em; }
+.body-l { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 600; }
+.body-s { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.label { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.caption { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.02em; }
+.code { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 400; }

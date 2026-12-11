@@ -1,0 +1,103 @@
+/* Ctrl Shift Engineering — component styles (from brand/tokens/components.css, no external imports) */
+
+/* Button */
+.cse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  border: var(--border-control) solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.cse-btn:hover { background: var(--surface-2); }
+.cse-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cse-btn-primary:hover { background: var(--accent); filter: brightness(0.92); }
+.cse-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Tag */
+.cse-tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.cse-tag-highlight { background: var(--highlight); color: var(--on-highlight); }
+.cse-tag-outline { background: transparent; border: var(--border-control) solid var(--line-strong); }
+
+/* DataPlate */
+.cse-plate {
+  border: var(--border-plate) solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.cse-plate-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+.cse-plate-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+.cse-plate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--border-plate);
+  margin: 0;
+  background: var(--ink);
+  border-top: var(--border-plate) solid var(--ink);
+}
+.cse-plate-grid > div {
+  background: var(--surface-2);
+  padding: var(--space-4);
+}
+.cse-plate-grid dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 var(--space-2);
+}
+.cse-plate-grid dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.cse-plate-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-plate) solid var(--ink);
+  background: var(--surface);
+}
