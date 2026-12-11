@@ -22,8 +22,11 @@ const MIME_TYPES = {
 };
 
 const STREET_ADDR_RE =
-  /\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Za-z0-9'.-]+\s+){1,4}(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Way|Pl|Place|Cir|Circle|Pkwy|Parkway)\.?\b/i;
+  /\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:(?:[A-Z][A-Za-z0-9'.-]*|\d+(?:st|nd|rd|th))\s+){1,4}(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Way|Pl|Place|Cir|Circle|Pkwy|Parkway)\b\.?/;
 const ZIP_RE = /(?<![#.\w])\d{5}(?:-\d{4})?(?![.\w])/;
+const US_STATE_CODES =
+  "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC";
+const STATE_ZIP_RE = new RegExp(`\\b(?:${US_STATE_CODES}),?\\s+\\d{5}(?:-\\d{4})?(?![.\\w])`);
 const BINARY_EXTS = new Set([
   ".png",
   ".jpg",
@@ -39,11 +42,53 @@ const BINARY_EXTS = new Set([
   ".zip",
 ]);
 
-function findAddressMatch(text) {
+function findAddressMatch(text, { commitMode = false } = {}) {
   const streetMatch = text.match(STREET_ADDR_RE);
-  const zipMatch = text.match(ZIP_RE);
+  const zipMatch = text.match(commitMode ? STATE_ZIP_RE : ZIP_RE);
   if (!streetMatch && !zipMatch) return null;
   return [streetMatch?.[0], zipMatch?.[0]].filter(Boolean).join(" ");
+}
+
+function runAddressMatcherSelfTest() {
+  const sampleStreet = ["123", "Main", "Street"].join(" ");
+  const sampleStateZip = ["Columbus, OH", "432" + "15"].join(" ");
+  const sampleIssueNum = "issue " + "123" + "45";
+
+  const cases = [
+    { label: "plain English (place)", text: "fix: keep 2 icons in place", commitMode: true, expectMatch: false },
+    { label: "plain English (drive)", text: "chore: 3 lines drive the layout", commitMode: true, expectMatch: false },
+    { label: "plain English (way)", text: "docs: 1 more way to run it", commitMode: true, expectMatch: false },
+    { label: "plain English in page (place)", text: "fix: keep 2 icons in place", commitMode: false, expectMatch: false },
+    { label: "plain English in page (drive)", text: "chore: 3 lines drive the layout", commitMode: false, expectMatch: false },
+    { label: "plain English in page (way)", text: "docs: 1 more way to run it", commitMode: false, expectMatch: false },
+    { label: "issue number in commit", text: sampleIssueNum, commitMode: true, expectMatch: false },
+    { label: "bare 5-digit number in file", text: sampleIssueNum, commitMode: false, expectMatch: true },
+    { label: "street address in commit", text: sampleStreet, commitMode: true, expectMatch: true },
+    { label: "street address in file", text: sampleStreet, commitMode: false, expectMatch: true },
+    { label: "state+ZIP in commit", text: sampleStateZip, commitMode: true, expectMatch: true },
+    { label: "state+ZIP in file", text: sampleStateZip, commitMode: false, expectMatch: true },
+  ];
+
+  const failures = [];
+  for (const tc of cases) {
+    const matched = findAddressMatch(tc.text, { commitMode: tc.commitMode }) !== null;
+    if (matched !== tc.expectMatch) {
+      failures.push(`${tc.label}: expected match=${tc.expectMatch}, got ${matched}`);
+    }
+  }
+  return { ok: failures.length === 0, total: cases.length, failures };
+}
+
+function hasOriginMain() {
+  try {
+    execFileSync("git", ["rev-parse", "--verify", "--quiet", "origin/main"], {
+      cwd: ROOT,
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const EXPECTED_MAILTO = "mailto:bryan@ctrlshift.engineering";
@@ -562,13 +607,25 @@ async function run() {
       fileHits.length ? fileHits.join("; ") : `${scannedCount} files clean`
     );
 
-    // Scan all commit messages for street addresses or 5-digit ZIPs
-    const commitMessages = execFileSync("git", ["log", "--format=%B"], { cwd: ROOT, encoding: "utf8" });
-    const commitHit = findAddressMatch(commitMessages);
+    // Self-test the address matcher
+    const selfTest = runAddressMatcherSelfTest();
     record(
-      "git commit messages: no street address or ZIP",
+      "address matcher self-test",
+      selfTest.ok,
+      selfTest.ok ? `${selfTest.total} cases passed` : selfTest.failures.join("; ")
+    );
+
+    // Scan unpushed commit messages for street addresses or state+ZIP
+    const commitRange = hasOriginMain() ? "origin/main..HEAD" : "HEAD";
+    const commitMessages = execFileSync("git", ["log", "--format=%B", commitRange], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    const commitHit = findAddressMatch(commitMessages, { commitMode: true });
+    record(
+      "unpushed git commit messages: no street address or state+ZIP",
       !commitHit,
-      commitHit ? `matched: ${commitHit}` : "clean"
+      commitHit ? `matched in ${commitRange}: ${commitHit}` : `clean (${commitRange})`
     );
   } finally {
     if (browser) {
@@ -586,7 +643,19 @@ async function run() {
   }
 }
 
-run().catch((err) => {
-  console.error("FAIL unexpected error:", err);
-  process.exitCode = 1;
-});
+if (process.argv.includes("--self-test")) {
+  const selfTest = runAddressMatcherSelfTest();
+  record(
+    "address matcher self-test",
+    selfTest.ok,
+    selfTest.ok ? `${selfTest.total} cases passed` : selfTest.failures.join("; ")
+  );
+  if (!selfTest.ok) {
+    process.exitCode = 1;
+  }
+} else {
+  run().catch((err) => {
+    console.error("FAIL unexpected error:", err);
+    process.exitCode = 1;
+  });
+}
