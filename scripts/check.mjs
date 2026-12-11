@@ -26,6 +26,47 @@ const ZIP_RE = /\b\d{5}(?:-\d{4})?\b/;
 
 const EXPECTED_MAILTO = "mailto:bryan@ctrlshift.engineering";
 const EXPECTED_CNAME = "ctrlshift.engineering";
+const SITE_ORIGIN = `https://${EXPECTED_CNAME}`;
+
+function parseConfigExcludes(yamlText) {
+  const lines = yamlText.split(/\r?\n/);
+  const excludes = [];
+  for (let i = 0; i < lines.length; i++) {
+    const clean = lines[i].replace(/#.*$/, "");
+    const match = clean.match(/^\s*exclude\s*:\s*(.*)$/);
+    if (!match) continue;
+    const rest = match[1].trim();
+    if (rest.startsWith("[") && rest.endsWith("]")) {
+      for (const item of rest.slice(1, -1).split(",")) {
+        const val = item.trim().replace(/^["']|["']$/g, "");
+        if (val) excludes.push(val);
+      }
+      break;
+    }
+    for (let j = i + 1; j < lines.length; j++) {
+      const sub = lines[j].replace(/#.*$/, "");
+      if (!sub.trim()) continue;
+      const itemMatch = sub.match(/^\s+-\s+(.+?)\s*$/);
+      if (!itemMatch) break;
+      const val = itemMatch[1].trim().replace(/^["']|["']$/g, "");
+      if (val) excludes.push(val);
+    }
+    break;
+  }
+  return excludes;
+}
+
+function mapToLocalUrl(rawUrl, baseUrl) {
+  if (!rawUrl) return null;
+  if (rawUrl === SITE_ORIGIN || rawUrl.startsWith(`${SITE_ORIGIN}/`)) {
+    const suffix = rawUrl.slice(SITE_ORIGIN.length) || "/";
+    return `${baseUrl}${suffix}`;
+  }
+  if (rawUrl.startsWith("/") && !rawUrl.startsWith("//")) {
+    return `${baseUrl}${rawUrl}`;
+  }
+  return null;
+}
 
 const results = [];
 function record(name, pass, detail = "") {
@@ -134,6 +175,32 @@ async function inspectPage(browser, baseUrl, route, opts) {
       const fontsLoaded = [...document.fonts]
         .filter((f) => f.status === "loaded")
         .map((f) => f.family.replace(/^"|"$/g, ""));
+      const head = {
+        icons: [...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')].map((el) => ({
+          rel: el.getAttribute("rel") || "",
+          href: el.getAttribute("href") || "",
+        })),
+        ogImages: [...document.querySelectorAll('meta[property^="og:image"]')]
+          .filter((el) => {
+            const prop = el.getAttribute("property") || "";
+            return prop === "og:image" || prop === "og:image:url" || prop === "og:image:secure_url";
+          })
+          .map((el) => ({
+            attr: el.getAttribute("property") || "",
+            content: el.getAttribute("content") || "",
+          })),
+        twitterImages: [...document.querySelectorAll('meta[name^="twitter:image"]')]
+          .filter((el) => {
+            const name = el.getAttribute("name") || "";
+            return name === "twitter:image" || name === "twitter:image:src";
+          })
+          .map((el) => ({
+            attr: el.getAttribute("name") || "",
+            content: el.getAttribute("content") || "",
+          })),
+        canonicals: [...document.querySelectorAll('link[rel="canonical"]')].map((el) => el.getAttribute("href") || ""),
+        ogUrls: [...document.querySelectorAll('meta[property="og:url"]')].map((el) => el.getAttribute("content") || ""),
+      };
 
       return {
         scriptCount: document.querySelectorAll("script").length,
@@ -143,6 +210,7 @@ async function inspectPage(browser, baseUrl, route, opts) {
         hasFooter: document.querySelector("footer") !== null,
         imgs,
         anchors,
+        head,
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
         scrollHeight: document.documentElement.scrollHeight,
@@ -188,7 +256,7 @@ async function run() {
       cnameContent === EXPECTED_CNAME ? cnameContent : `got "${cnameContent}"`
     );
 
-    // 2. robots.txt and .nojekyll checks
+    // 2. robots.txt and _config.yml checks
     const robotsExists = fs.existsSync(path.join(ROOT, "robots.txt"));
     const robotsText = robotsExists ? fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8") : "";
     record(
@@ -197,9 +265,20 @@ async function run() {
       robotsExists ? "allows all crawlers" : "missing"
     );
 
-    const nojekyllPath = path.join(ROOT, ".nojekyll");
-    const nojekyllOk = fs.existsSync(nojekyllPath) && fs.statSync(nojekyllPath).size === 0;
-    record(".nojekyll", nojekyllOk, nojekyllOk ? "present and empty" : "missing or non-empty");
+    const configPath = path.join(ROOT, "_config.yml");
+    const nojekyllAbsent = !fs.existsSync(path.join(ROOT, ".nojekyll"));
+    const configText = fs.existsSync(configPath) ? fs.readFileSync(configPath, "utf8") : "";
+    const configExcludes = parseConfigExcludes(configText);
+    const configOk = nojekyllAbsent && configExcludes.includes("brand") && configExcludes.includes("scripts");
+    record(
+      "_config.yml excludes brand & scripts",
+      configOk,
+      !nojekyllAbsent
+        ? ".nojekyll still present"
+        : configOk
+          ? `excludes: ${configExcludes.join(", ")}`
+          : `missing brand/scripts in exclude (got: ${configExcludes.join(", ") || "none"})`
+    );
 
     // 3. Launch Playwright Chromium (never Chrome.app / channel: "chrome")
     browser = await chromium.launch({ headless: true });
@@ -317,6 +396,9 @@ async function run() {
       const hasNoindex = /noindex/i.test(data.rawHtml);
       record(`${route}: no noindex`, !hasNoindex, hasNoindex ? "found noindex" : "absent");
 
+      const hasLiquid = /\{\{|\{%/.test(data.rawHtml);
+      record(`${route}: no Liquid markers`, !hasLiquid, hasLiquid ? "found {{ or {%" : "clean");
+
       const landmarksOk = data.dom.h1Count === 1 && data.dom.hasHeader && data.dom.hasMain && data.dom.hasFooter;
       record(
         `${route}: landmarks & single h1`,
@@ -371,11 +453,59 @@ async function run() {
         openCherryLoaded,
         openCherryLoaded ? "loaded" : `loaded fonts: ${data.dom.fontsLoaded.join(", ") || "none"}`
       );
-    }
 
-    // Verify OG image asset resolves locally (HTTP 200)
-    const ogRes = await fetch(`${baseUrl}/assets/cse-lockup-horizontal-light-2000.png`);
-    record("og:image asset resolves", ogRes.status === 200, `HTTP ${ogRes.status}`);
+      // Head metadata & asset checks (canonical, og:url, icons, og:image, twitter:image)
+      const expectedRouteUrl = `${SITE_ORIGIN}${route}`;
+      const { icons, ogImages, twitterImages, canonicals, ogUrls } = data.dom.head;
+      const canonicalOk = canonicals.length === 1 && canonicals[0] === expectedRouteUrl;
+      const ogUrlOk = ogUrls.length === 1 && ogUrls[0] === expectedRouteUrl;
+      record(
+        `${route}: canonical & og:url`,
+        canonicalOk && ogUrlOk,
+        canonicalOk && ogUrlOk
+          ? expectedRouteUrl
+          : `canonical=${JSON.stringify(canonicals)} og:url=${JSON.stringify(ogUrls)} expected=${expectedRouteUrl}`
+      );
+
+      const socialImages = [...ogImages, ...twitterImages];
+      const socialUrlsOk =
+        ogImages.length > 0 &&
+        twitterImages.length > 0 &&
+        socialImages.every((item) => item.content.startsWith(`${SITE_ORIGIN}/`));
+      record(
+        `${route}: OG/Twitter image URLs absolute`,
+        socialUrlsOk,
+        socialUrlsOk
+          ? [...new Set(socialImages.map((i) => i.content))].join(", ")
+          : `og=${JSON.stringify(ogImages)} twitter=${JSON.stringify(twitterImages)}`
+      );
+
+      const headTargets = [
+        ...icons.map((i) => ({ label: `link[rel=${i.rel}]`, url: i.href })),
+        ...ogImages.map((i) => ({ label: i.attr, url: i.content })),
+        ...twitterImages.map((i) => ({ label: i.attr, url: i.content })),
+        ...canonicals.map((u) => ({ label: "link[rel=canonical]", url: u })),
+        ...ogUrls.map((u) => ({ label: "meta[property=og:url]", url: u })),
+      ];
+      const headErrors = [];
+      if (icons.length === 0) headErrors.push("no icon links found");
+      for (const target of headTargets) {
+        const localUrl = mapToLocalUrl(target.url, baseUrl);
+        if (!localUrl) {
+          headErrors.push(`${target.label}=${target.url} (not on ${SITE_ORIGIN} or relative)`);
+          continue;
+        }
+        const res = await fetch(localUrl);
+        if (res.status !== 200) {
+          headErrors.push(`${target.label}=${target.url} -> HTTP ${res.status}`);
+        }
+      }
+      record(
+        `${route}: head assets resolve`,
+        headErrors.length === 0,
+        headErrors.length ? headErrors.join("; ") : `${headTargets.length} head URLs -> HTTP 200`
+      );
+    }
   } finally {
     if (browser) {
       await browser.close().catch(() => {});
