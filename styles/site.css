@@ -50,6 +50,12 @@ a:focus-visible {
   padding: 0 var(--space-6);
 }
 
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: var(--space-12);
+  }
+}
+
 /* Header */
 .site-header {
   border-bottom: var(--border-hair) solid var(--line);
@@ -182,7 +188,8 @@ main {
   padding-bottom: 1px;
 }
 .inline-link:hover {
-  opacity: 0.85;
+  border-bottom-width: var(--border-plate);
+  padding-bottom: 0;
 }
 .back-row {
   margin-top: var(--space-6);

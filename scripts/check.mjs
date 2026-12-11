@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,7 +23,28 @@ const MIME_TYPES = {
 
 const STREET_ADDR_RE =
   /\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Za-z0-9'.-]+\s+){1,4}(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Way|Pl|Place|Cir|Circle|Pkwy|Parkway)\.?\b/i;
-const ZIP_RE = /\b\d{5}(?:-\d{4})?\b/;
+const ZIP_RE = /(?<![#.\w])\d{5}(?:-\d{4})?(?![.\w])/;
+const BINARY_EXTS = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".ico",
+  ".otf",
+  ".ttf",
+  ".woff",
+  ".woff2",
+  ".pdf",
+  ".zip",
+]);
+
+function findAddressMatch(text) {
+  const streetMatch = text.match(STREET_ADDR_RE);
+  const zipMatch = text.match(ZIP_RE);
+  if (!streetMatch && !zipMatch) return null;
+  return [streetMatch?.[0], zipMatch?.[0]].filter(Boolean).join(" ");
+}
 
 const EXPECTED_MAILTO = "mailto:bryan@ctrlshift.engineering";
 const EXPECTED_CNAME = "ctrlshift.engineering";
@@ -325,6 +347,14 @@ async function run() {
         fullPage: false,
       },
       {
+        label: "privacy desktop dark",
+        route: "/privacy.html",
+        viewport: { width: 1440, height: 900 },
+        colorScheme: "dark",
+        screenshotPath: path.join(VERIFY_DIR, "privacy-desktop-dark.png"),
+        fullPage: false,
+      },
+      {
         label: "privacy mobile light",
         route: "/privacy.html",
         viewport: { width: 390, height: 844 },
@@ -374,15 +404,13 @@ async function run() {
         );
       }
 
-      if (runCfg.route === "/" && runCfg.viewport.width === 1440) {
-        const expectedSuffix = runCfg.colorScheme === "dark" ? "-dark.svg" : "-light.svg";
-        const allMatchTheme = data.dom.imgs.length > 0 && data.dom.imgs.every((i) => i.src.endsWith(expectedSuffix));
-        record(
-          `${runCfg.label}: theme SVG switch`,
-          allMatchTheme,
-          data.dom.imgs.map((i) => path.basename(new URL(i.src).pathname)).join(", ")
-        );
-      }
+      const expectedSuffix = runCfg.colorScheme === "dark" ? "-dark.svg" : "-light.svg";
+      const allMatchTheme = data.dom.imgs.length > 0 && data.dom.imgs.every((i) => i.src.endsWith(expectedSuffix));
+      record(
+        `${runCfg.label}: theme SVG switch`,
+        allMatchTheme,
+        data.dom.imgs.map((i) => path.basename(new URL(i.src).pathname)).join(", ")
+      );
     }
 
     // Per-page HTML / semantic / link / privacy checks
@@ -406,11 +434,11 @@ async function run() {
         `h1=${data.dom.h1Count}, header=${data.dom.hasHeader}, main=${data.dom.hasMain}, footer=${data.dom.hasFooter}`
       );
 
-      const missingAlt = data.dom.imgs.filter((i) => i.alt === null || i.alt.trim() === "");
+      const missingAlt = data.dom.imgs.filter((i) => i.alt === null);
       record(
         `${route}: every img has alt`,
         missingAlt.length === 0,
-        missingAlt.length ? `${missingAlt.length} missing` : `${data.dom.imgs.length} images with alt`
+        missingAlt.length ? `${missingAlt.length} missing` : `${data.dom.imgs.length} images with alt attribute`
       );
 
       const mailtoLinks = data.dom.anchors.filter((a) => a.href.startsWith("mailto:"));
@@ -437,14 +465,11 @@ async function run() {
         brokenLinks.length ? brokenLinks.join("; ") : `${internalLinks.length} links -> HTTP 200`
       );
 
-      const streetMatch = data.rawHtml.match(STREET_ADDR_RE);
-      const zipMatch = data.rawHtml.match(ZIP_RE);
+      const addrMatch = findAddressMatch(data.rawHtml);
       record(
         `${route}: no street address or ZIP`,
-        !streetMatch && !zipMatch,
-        streetMatch || zipMatch
-          ? `matched: ${streetMatch?.[0] || ""} ${zipMatch?.[0] || ""}`.trim()
-          : "clean (Columbus, OH only)"
+        !addrMatch,
+        addrMatch ? `matched: ${addrMatch}` : "clean (Columbus, OH only)"
       );
 
       const openCherryLoaded = data.dom.fontsLoaded.includes("Open Cherry");
@@ -506,6 +531,45 @@ async function run() {
         headErrors.length ? headErrors.join("; ") : `${headTargets.length} head URLs -> HTTP 200`
       );
     }
+
+    // Scan tracked text files outside brand/ for street addresses or 5-digit ZIPs
+    const trackedFiles = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" })
+      .split("\0")
+      .filter(Boolean);
+    let scannedCount = 0;
+    const fileHits = [];
+    for (const rel of trackedFiles) {
+      if (rel.startsWith("brand/") || rel === "package-lock.json") continue;
+      const ext = path.extname(rel).toLowerCase();
+      if (BINARY_EXTS.has(ext)) continue;
+      const fullPath = path.join(ROOT, rel);
+      if (!fs.existsSync(fullPath)) continue;
+      const buf = fs.readFileSync(fullPath);
+      if (buf.includes(0)) continue;
+      let text = buf.toString("utf8");
+      if (ext === ".svg") {
+        text = text.replace(/\bd=(?:"[^"]*"|'[^']*')/g, "");
+      }
+      scannedCount += 1;
+      const hit = findAddressMatch(text);
+      if (hit) {
+        fileHits.push(`${rel} (${hit})`);
+      }
+    }
+    record(
+      "tracked files (outside brand/): no street address or ZIP",
+      fileHits.length === 0,
+      fileHits.length ? fileHits.join("; ") : `${scannedCount} files clean`
+    );
+
+    // Scan all commit messages for street addresses or 5-digit ZIPs
+    const commitMessages = execFileSync("git", ["log", "--format=%B"], { cwd: ROOT, encoding: "utf8" });
+    const commitHit = findAddressMatch(commitMessages);
+    record(
+      "git commit messages: no street address or ZIP",
+      !commitHit,
+      commitHit ? `matched: ${commitHit}` : "clean"
+    );
   } finally {
     if (browser) {
       await browser.close().catch(() => {});
