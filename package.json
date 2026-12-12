@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gate": "node scripts/check.mjs"
+    "gate": "node scripts/check.mjs",
+    "social-assets": "node scripts/social-assets.mjs",
+    "social-assets:check": "node scripts/social-assets.mjs --check"
   },
   "devDependencies": {
     "playwright": "1.65.1"

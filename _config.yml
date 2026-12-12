@@ -1,6 +1,7 @@
 exclude:
   - brand
   - scripts
+  - social-assets
   - node_modules
   - package.json
   - package-lock.json
