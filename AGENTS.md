@@ -1,5 +1,6 @@
 Mode: cse
 Workflow: trunk
+Visibility: public
 
 # ctrlshift-site
 
@@ -20,6 +21,7 @@ The one-page studio site for Ctrl Shift Engineering, served at https://ctrlshift
 
 ## Rules
 
+- This is a public repository. It takes intentional releases only. Never start feature work here without explicit maintainer approval, recorded as `Target repo approved by Bryan: ctrl-shift-eng/ctrlshift-site (Forgejo + GitHub, public, <date>)`. Without that record, stop before the first change.
 - Plain static HTML and CSS. No JavaScript on the public pages, no bundler, no framework, no CSS preprocessor.
 - No third-party requests from the pages: no analytics, no trackers, no Google Fonts, no CDNs. Fonts load from `assets/` or fall back to system stacks. `privacy.html` promises this.
 - Never put Bryan's home or street address on a page, in metadata or in a commit. The public location is "Columbus, OH" only.
